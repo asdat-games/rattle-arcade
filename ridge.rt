@@ -3,8 +3,8 @@ mod common;
 use common::*;
 
 fn clamp(y: i32) -> i32
-    ensures { 0 ≤ result }
-    ensures upper { result ≤ 179 }
+    ensures { pos 0 ≤ℤ result }
+    ensures upper { result ≤ℤ pos 179 }
 {
     if y < 0 {
         0

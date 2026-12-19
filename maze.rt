@@ -7,7 +7,7 @@ const H: usize = 15;
 const N: usize = W * H;
 
 fn center(i: usize) -> i32
-    ensures { result ≤ 184 }
+    ensures { result ≤ℤ pos 184 }
 {
     assert!(i < 23);
     (8 * i + 8) as i32

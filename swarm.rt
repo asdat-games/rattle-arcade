@@ -3,7 +3,7 @@ mod common;
 use common::*;
 
 fn mirror(x: i32) -> i32
-    ensures { result ≤ 10 }
+    ensures { result ≤ℤ pos 10 }
 {
     assert!(x >= 0 && x <= 5);
     10 - x
