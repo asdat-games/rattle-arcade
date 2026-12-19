@@ -1,0 +1,12 @@
+name: SVG generators
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: ./build.sh mac && python3 check.py mac

@@ -1,0 +1,67 @@
+#![dialect(Rust)]
+mod common;
+use common::*;
+
+fn clamp(y: i32) -> i32
+    ensures { 0 ≤ result }
+    ensures upper { result ≤ 179 }
+{
+    if y < 0 {
+        0
+    } else if y > 179 {
+        179
+    } else {
+        y
+    }
+}
+
+fn main() {
+    let (mut rng, _) = options(false);
+    canvas(320, 180, "#282350");
+    let sky = [
+        "#42316b", "#68407d", "#995181", "#d26a80", "#ff957c", "#ffbc86",
+    ];
+    for i in 0..6 {
+        rect(0, 15 + i * 14, 320, 165 - i * 14, sky[i as usize]);
+    }
+    for _ in 0..85 {
+        rect(rng.roll(320) as i32, rng.roll(58) as i32, 1, 1, "#ffebc4");
+    }
+    let sun = 60 + rng.roll(200) as i32;
+    for y in -26..=26 {
+        let mut w = 0;
+        while (w + 1) * (w + 1) + y * y <= 676 {
+            w += 1;
+        }
+        if y < 10 || y % 5 != 0 {
+            rect(sun - w, 64 + y, 2 * w + 1, 1, "#fff1b1");
+        }
+    }
+    let layers = ["#b05b80", "#764578", "#473465", "#29234b", "#141732"];
+    for layer in 0..5 {
+        let base = 76 + layer * 19;
+        let mut y = base;
+        let mut target = base;
+        for x in 0..320 {
+            if x % 28 == 0 {
+                target = base + rng.roll(45) as i32 - 22;
+            }
+            if target > y {
+                y += 1;
+            } else if target < y {
+                y -= 1;
+            }
+            let top = clamp(y + rng.roll(3) as i32);
+            let ink = layers[layer as usize];
+            rect(x, top, 1, 180 - top, ink);
+            if layer >= 3 && x > 5 && x < 315 && rng.roll(8) == 0 {
+                let height = 6 + rng.roll(13) as i32;
+                for k in 0..height {
+                    let radius = k / 4;
+                    rect(x - radius, top - height + k, 2 * radius + 1, 1, ink);
+                }
+            }
+        }
+    }
+    println!("</svg>");
+}

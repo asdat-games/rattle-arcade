@@ -1,0 +1,48 @@
+#![dialect(Rust)]
+
+pub struct Dice(pub u32);
+
+impl Dice {
+    pub fn roll(&mut self, bound: u32) -> u32
+        ensures { result < bound }
+    {
+        assert!(bound > 0);
+        self.0 = self.0.wrapping_mul(1664525).wrapping_add(1013904223);
+        (self.0 >> 8) % bound
+    }
+}
+
+pub fn options(maze: bool) -> (Dice, bool) {
+    let mut args = std::env::args().skip(1);
+    let seed = match args.next() {
+        Some(s) => s
+            .parse::<u32>()
+            .expect("Expected a seed from 0 to 4294967295"),
+        None => 42,
+    };
+    let solve = match args.next() {
+        Some(s) => {
+            assert!(
+                maze && s == "--solve",
+                "Only maze accepts --solve after the seed"
+            );
+            true
+        }
+        None => false,
+    };
+    assert!(args.next().is_none(), "Too many arguments");
+    (Dice(seed), solve)
+}
+
+pub fn canvas(w: i32, h: i32, color: &str) {
+    println!(
+        "<svg shape-rendering='crispEdges' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w} {h}' width='{}' height='{}'>",
+        w * 4,
+        h * 4
+    );
+    rect(0, 0, w, h, color);
+}
+
+pub fn rect(x: i32, y: i32, w: i32, h: i32, color: &str) {
+    println!("<rect x='{x}' y='{y}' width='{w}' height='{h}' fill='{color}'/>");
+}

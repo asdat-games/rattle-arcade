@@ -1,0 +1,74 @@
+#![dialect(Rust)]
+mod common;
+use common::*;
+
+const W: usize = 23;
+const H: usize = 15;
+const N: usize = W * H;
+
+fn center(i: usize) -> i32
+    ensures { result ≤ 184 }
+{
+    assert!(i < 23);
+    (8 * i + 8) as i32
+}
+
+fn point(cell: usize) -> (i32, i32) {
+    (center(cell % W), center(cell / W))
+}
+
+fn main() {
+    let (mut rng, solve) = options(true);
+    let mut parent = [N; N];
+    parent[0] = 0;
+    let mut stack = vec![0usize];
+    // Carve exactly one corridor on the first visit to each cell.
+    while let Some(&v) = stack.last() {
+        let mut choices = Vec::new();
+        if v % W > 0 && parent[v - 1] == N {
+            choices.push(v - 1);
+        }
+        if v % W < W - 1 && parent[v + 1] == N {
+            choices.push(v + 1);
+        }
+        if v >= W && parent[v - W] == N {
+            choices.push(v - W);
+        }
+        if v < N - W && parent[v + W] == N {
+            choices.push(v + W);
+        }
+        if choices.is_empty() {
+            stack.pop();
+        } else {
+            let next = choices[rng.roll(choices.len() as u32) as usize];
+            parent[next] = v;
+            stack.push(next);
+        }
+    }
+    canvas(192, 128, "#182338");
+    let paper = "#fff3d6";
+    for i in 0..N {
+        let (x, y) = point(i);
+        rect(x - 3, y - 3, 6, 6, paper);
+        if i > 0 {
+            let (a, b) = point(parent[i]);
+            rect((x + a) / 2 - 3, (y + b) / 2 - 3, 6, 6, paper);
+        }
+    }
+    if solve {
+        let mut cell = N - 1;
+        print!("<polyline fill='none' stroke='#db5445' stroke-width='2' points='");
+        loop {
+            let (x, y) = point(cell);
+            print!("{x},{y} ");
+            if cell == 0 {
+                break;
+            }
+            cell = parent[cell];
+        }
+        println!("'/>");
+    }
+    rect(6, 6, 4, 4, "#008579");
+    rect(182, 118, 4, 4, "#db5445");
+    println!("</svg>");
+}

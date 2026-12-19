@@ -1,0 +1,55 @@
+#![dialect(Rust)]
+mod common;
+use common::*;
+
+fn mirror(x: i32) -> i32
+    ensures { result ≤ 10 }
+{
+    assert!(x >= 0 && x <= 5);
+    10 - x
+}
+
+fn main() {
+    let (mut rng, _) = options(false);
+    canvas(96, 64, "none");
+    let colors = [
+        "#92efc7", "#ff8c70", "#ffd671", "#ae9cff", "#6bd6ff", "#ff8fc2",
+    ];
+    for id in 0..24 {
+        let ox = id % 6 * 16 + 2;
+        let oy = id / 6 * 16 + 2;
+        let tint = colors[rng.roll(6) as usize];
+        let eyes = 2 + rng.roll(2) as i32;
+        println!("<g id='sprite-{id}'>");
+        for y in 0..11 {
+            let edge = 1 + rng.roll(3) as i32;
+            for x in 0..=5 {
+                let on = match y {
+                    0..=1 => x == eyes + y - 1,
+                    2..=3 => x >= edge,
+                    4..=5 => x >= 1,
+                    6..=8 => x >= edge || rng.roll(3) == 0,
+                    9 => x == 3,
+                    _ => x == 3 || x == eyes - 1,
+                };
+                if on {
+                    let color = if y == 4 && x == eyes {
+                        "#171329"
+                    } else if y == 3 && x == 3 {
+                        "#ffffff"
+                    } else if y == 8 || y == 10 {
+                        "#635490"
+                    } else {
+                        tint
+                    };
+                    rect(ox + x, oy + y, 1, 1, color);
+                    if x != 5 {
+                        rect(ox + mirror(x), oy + y, 1, 1, color);
+                    }
+                }
+            }
+        }
+        println!("</g>");
+    }
+    println!("</svg>");
+}
